@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Page</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <header class="d-flex justify-content-between align-items-center p-3">
+        <h1>Shruthi Bandhu</h1>
+        <button class="btn btn-secondary" onclick="window.location.href='index.html'"><i class="fas fa-arrow-left"></i> Back</button>
+    </header>
+    <div class="container-fluid">
+        <h2 class="text-center mb-4">Learn Gestures</h2>
+        <ul class="gesture-list">
+            <li onclick="showVideo('Good Morning')" style="font-size: 1.2em; padding: 20px;">Good Morning</li>
+            <li onclick="showVideo('Good Evening')" style="font-size: 1.2em; padding: 20px;">Good Evening</li>
+            <li onclick="showVideo('Camera')" style="font-size: 1.2em; padding: 20px;">Camera</li>
+            <li onclick="showVideo('Work')" style="font-size: 1.2em; padding: 20px;">Work</li>  <!-- Added Food -->
+            <li onclick="showVideo('food')" style="font-size: 1.2em; padding: 20px;">Food</li>
+            <li onclick="showVideo('Water')" style="font-size: 1.2em; padding: 20px;">Water</li>
+            <li onclick="showVideo('Namaste')" style="font-size: 1.2em; padding: 20px;">Namaste</li>
+            <li onclick="showVideo('Hello')" style="font-size: 1.2em; padding: 20px;">Hello</li>
+            <li onclick="showVideo('Beautiful')" style="font-size: 1.2em; padding: 20px;">Beautiful</li>
+            <li onclick="showVideo('Good Bye')" style="font-size: 1.2em; padding: 20px;">Good Bye</li>
+            <li onclick="showVideo('Thank You Very Much')" style="font-size: 1.2em; padding: 20px;">Thank You Very Much</li>
+            <li onclick="showVideo('Language')" style="font-size: 1.2em; padding: 20px;">Language</li>
+            <li onclick="showVideo('Again')" style="font-size: 1.2em; padding: 20px;">Again</li>
+        </ul>
+        <div id="video-display"></div>
+    </div>
+    <footer>
+        <p>&copy; 2023 Shruthi Bandhu. All rights reserved.</p>
+        <a href="#" data-i18n="privacy">Privacy Policy</a> | <a href="#" data-i18n="terms">Terms of Service</a>
+        <div class="social-icons">
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-linkedin"></i></a>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function showVideo(gesture) {
+            const display = document.getElementById('video-display');
+            display.innerHTML = `
+                <video controls width="400" class="rounded shadow" id="gesture-video">
+                    <source src="assets/videos/${gesture}.mp4" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+                <p class="mt-2">${gesture.charAt(0).toUpperCase() + gesture.slice(1)} Gesture</p>
+            `;
+            
+            // Add error handling
+            const video = document.getElementById('gesture-video');
+            video.addEventListener('error', () => {
+                display.innerHTML = `<p>Error: Video for "${gesture}" not found or unsupported. Ensure the file exists in assets/videos/ and is a valid MP4.</p>`;
+            });
+        }
+    </script>
+</body>
+</html>
