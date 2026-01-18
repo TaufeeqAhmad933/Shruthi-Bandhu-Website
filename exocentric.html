@@ -7,42 +7,63 @@
     <link rel="stylesheet" href="css/styles.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script type="module" src="js/firebase-config.js"></script>
+    <script type="module" src="js/auth.js"></script>
+    <style>
+        .exocentric-mode { background: linear-gradient(90deg, #e8f5e8 0%, #c8e6c9 100%); } /* Light green theme */
+        .group-mode-toggle { margin-top: 10px; }
+        .conference-icon { color: #388e3c; font-size: 2em; margin-bottom: 10px; }
+        .participants-counter { font-size: 14px; color: #388e3c; margin-bottom: 10px; }
+    </style>
 </head>
 <body>
-    <header class="d-flex justify-content-between align-items-center p-3">
-        <h1>Exocentric Conversion</h1>
+    <header class="exocentric-mode d-flex justify-content-between align-items-center p-3">
+        <div class="d-flex align-items-center">
+            <i class="fas fa-users conference-icon"></i>
+            <h1>Exocentric Conversion</h1>
+        </div>
         <button class="btn btn-secondary" onclick="window.location.href='index.html'"><i class="fas fa-arrow-left"></i> Back</button>
     </header>
-    <div class="camera-container">
-        <video id="camera" autoplay class="rounded shadow"></video>
-        <br>
-        <button class="btn btn-primary mt-3" onclick="processGestureToText()"><i class="fas fa-play"></i> Process Gesture</button>
-        <button id="audio-toggle" class="btn btn-secondary mt-2" onclick="toggleAudio()">Disable Audio</button>
-        <div id="text-output" class="mt-3">Text</div>
+    <div class="container-fluid camera-container" style="margin-top: 100px;"> <!-- Wider layout -->
+        <div class="row">
+            <div class="col-md-8"> <!-- Main video area -->
+                <div class="badge bg-success mb-3">Conference Mode</div> <!-- Unique badge -->
+                <p class="self-view-label">Capture gestures from others in meetings or groups!</p>
+                <div class="participants-counter">Participants Detected: <span id="participants">1</span></div> <!-- Counter -->
+                <video id="camera" autoplay class="rounded shadow" style="max-width: 100%;"></video> <!-- Larger video -->
+                <div class="group-mode-toggle mt-3">
+                    <label><input type="checkbox" id="group-mode" onchange="toggleGroupMode()"> Enable Group Mode (Multi-Gesture Detection)</label>
+                </div>
+            </div>
+            <div class="col-md-4"> <!-- Sidebar for output -->
+                <button class="btn btn-primary mt-3 w-100" onclick="processGestureToText()"><i class="fas fa-play"></i> Process Group Gesture</button>
+                <button id="audio-toggle" class="btn btn-secondary mt-2 w-100" onclick="toggleAudio()">Disable Audio</button>
+                <div id="text-output" class="mt-3" style="white-space: nowrap;">Text</div>
+            </div>
+        </div>
     </div>
     <!-- Feedback Modal -->
     <div class="modal fade" id="feedbackModal" tabindex="-1" aria-labelledby="feedbackModalLabel" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="feedbackModalLabel">Feedback Survey</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-header">
+                <h5 class="modal-title" id="feedbackModalLabel">Feedback Survey</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>How would you rate your experience?</p>
+                <div class="star-rating">
+                    <span class="star" data-value="1">★</span>
+                    <span class="star" data-value="2">★</span>
+                    <span class="star" data-value="3">★</span>
+                    <span class="star" data-value="4">★</span>
+                    <span class="star" data-value="5">★</span>
                 </div>
-                <div class="modal-body">
-                    <p>How would you rate your experience?</p>
-                    <div class="star-rating">
-                        <span class="star" data-value="1">★</span>
-                        <span class="star" data-value="2">★</span>
-                        <span class="star" data-value="3">★</span>
-                        <span class="star" data-value="4">★</span>
-                        <span class="star" data-value="5">★</span>
-                    </div>
-                    <textarea id="feedback-text" class="form-control mt-3" rows="3" placeholder="Any suggestions?"></textarea>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Skip</button>
-                    <button type="button" class="btn btn-primary" onclick="submitFeedback()">Submit</button>
-                </div>
+                <textarea id="feedback-text" class="form-control mt-3" rows="3" placeholder="Any suggestions?"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Skip</button>
+                <button type="button" class="btn btn-primary" onclick="submitFeedback()">Submit</button>
             </div>
         </div>
     </div>
@@ -57,9 +78,29 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="js/camera.js"></script>
     <script src="js/speech.js"></script>
-    <script>
-        startCamera('camera');
+    <script type="module">
+        // Auth check with better handling
+        import { checkAuth } from "./js/auth.js";
         
+        console.log("Loading exocentric.html..."); // Debug log
+        // Hide page immediately and show a loading message
+        document.body.style.display = "none";
+        const loadingDiv = document.createElement('div');
+        loadingDiv.innerHTML = '<div class="d-flex justify-content-center align-items-center vh-100"><div class="spinner-border text-primary" role="status"><span class="sr-only">Checking authentication...</span></div></div>';
+        document.body.appendChild(loadingDiv);
+        
+        checkAuth().then(() => {
+            console.log("Auth check passed - showing page"); // Debug log
+            // User is authenticated - show the page
+            document.body.removeChild(loadingDiv);
+            document.body.style.display = "block";
+        }).catch((error) => {
+            console.log("Auth check failed:", error, "- redirecting"); // Debug log
+            // Not authenticated or error - redirect (handled in checkAuth, but force it)
+            window.location.href = "login.html";
+        });
+    </script>
+    <script>
         // Show feedback modal after processing
         function processGestureToText() {
             // Existing code...
@@ -68,20 +109,24 @@
             button.disabled = true;
             button.textContent = 'Processing...';
             output.innerHTML = '<div class="spinner"></div>';
-            
+                        
             setTimeout(() => {
                 const recognizedText = "Hello, this is a gesture output!";
                 output.textContent = recognizedText;
                 speakText(recognizedText);
                 button.disabled = false;
-                button.textContent = 'Process Gesture';
-                
+                button.textContent = 'Process Group Gesture';
+                                
+                // Update participants counter (placeholder)
+                const participants = document.getElementById('participants');
+                participants.textContent = parseInt(participants.textContent) + 1; // Simulate increase
+                                
                 // Show feedback modal
                 const modal = new bootstrap.Modal(document.getElementById('feedbackModal'));
                 modal.show();
             }, 2000);
         }
-        
+                
         // Star rating functionality
         let selectedRating = 0;
         document.querySelectorAll('.star').forEach(star => {
@@ -93,13 +138,24 @@
                 }
             });
         });
-        
+                
         function submitFeedback() {
             const feedback = document.getElementById('feedback-text').value;
             localStorage.setItem('feedback', JSON.stringify({ rating: selectedRating, text: feedback }));
             alert('Thank you for your feedback!');
             bootstrap.Modal.getInstance(document.getElementById('feedbackModal')).hide();
         }
+        // Group Mode Toggle Functionality
+        function toggleGroupMode() {
+            const isChecked = document.getElementById('group-mode').checked;
+            if (isChecked) {
+                alert('Group Mode enabled! Multi-gesture detection ready (integrate AI here).');
+            } else {
+                alert('Group Mode disabled.');
+            }
+        }
     </script>
+    <div id="snackbar" style="visibility: hidden;min-width: 260px;background: #3b82f6;color: white;text-align: center;border-radius: 6px;padding: 14px;position: fixed;left: 50%;bottom: 24px;transform: translateX(-50%);font-size: 15px;z-index: 9999;"></div>
+    <script src="js/snackbar.js"></script>
 </body>
 </html>

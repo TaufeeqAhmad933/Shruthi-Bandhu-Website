@@ -26,7 +26,7 @@ body {
     margin: 0;
     padding: 0;
     animation: fadeIn 1s ease-in;
-    transition: background 0.3s, color 0.3s;
+    transition: background 0.3s, color 0.3s;  /* Smoother transitions */
 }
 
 @keyframes fadeIn {
@@ -47,10 +47,12 @@ header {
     z-index: 1000;
 }
 
+/* --- UPDATED LOGO CSS --- */
 .logo {
-    width: 100px;
-    height: auto;
+    height: 60px; /* Increased size to look better in header */
+    width: auto;  /* Maintains aspect ratio */
     margin-right: 15px;
+    object-fit: contain;
 }
 
 nav {
@@ -152,6 +154,7 @@ nav a:hover {
     background-color: #e0f7fa;
     position: relative;
     margin-top: 80px;
+    flex-wrap: wrap;  /* Better mobile stacking */
 }
 
 .container::before {
@@ -191,6 +194,7 @@ video {
     border-radius: 10px;
     border: 1px solid #ddd;
     box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    animation: fadeIn 0.5s ease-in;  /* Smooth fade-in for output */
 }
 
 form {
@@ -367,5 +371,35 @@ footer .social-icons i {
     }
     nav {
         margin-top: 10px;
+    }
+}
+
+/* New responsive tweaks for updated elements */
+.gesture-card {
+    max-width: 300px;
+    margin: auto;
+    transition: transform 0.3s;
+}
+
+.gesture-card:hover {
+    transform: scale(1.05);
+}
+
+.category-tabs {
+    margin-bottom: 20px;
+}
+
+@media (max-width: 768px) {
+    .gesture-card {
+        max-width: 100%;
+    }
+    .category-tabs {
+        flex-direction: column;
+    }
+    .self-view-label {
+        font-size: 12px;
+    }
+    .group-mode-toggle {
+        font-size: 14px;
     }
 }

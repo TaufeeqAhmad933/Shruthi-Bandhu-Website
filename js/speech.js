@@ -1,9 +1,10 @@
-let audioEnabled = true;
+let audioEnabled = localStorage.getItem('audioEnabled') === 'true' || true;  // Default to true, persist across sessions
 
 function toggleAudio() {
     audioEnabled = !audioEnabled;
+    localStorage.setItem('audioEnabled', audioEnabled);  // Save to localStorage
     const button = document.getElementById('audio-toggle');
-    button.textContent = audioEnabled ? translations[currentLang].disableAudio : translations[currentLang].enableAudio;
+    button.textContent = audioEnabled ? 'Disable Audio' : 'Enable Audio';
 }
 
 function speakText(text) {

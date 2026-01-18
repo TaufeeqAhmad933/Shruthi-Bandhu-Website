@@ -30,6 +30,24 @@ function startCamera(videoElementId) {
     }
 }
 
+// Gesture meanings mapping (expand for real AI)
+const gestureMeanings = {
+    "Food": "I am hungry",
+    "Hello": "Greetings",
+    "Water": "I'm thirsty",
+    "Work": "Let's start working",
+    "Good Morning": "Morning Greeting",
+    // Add more as needed
+};
+
+// Stub for AI recognition (replace with real model, e.g., TensorFlow.js)
+function recognizeGesture(videoElement) {
+    // Placeholder: Simulate recognition based on random or model output
+    // In real implementation: Process video frame and return gesture
+    const gestures = Object.keys(gestureMeanings);
+    return gestures[Math.floor(Math.random() * gestures.length)]; // Random for demo
+}
+
 // Enhanced gesture processing with loading
 function processGestureToText() {
     const output = document.getElementById('text-output');
@@ -40,10 +58,39 @@ function processGestureToText() {
 
     // Simulate processing delay (replace with real model call)
     setTimeout(() => {
-        const recognizedText = "Hello, this is a gesture output!";
-        output.textContent = recognizedText;
-        speakText(recognizedText);
+        const recognizedGesture = recognizeGesture(document.getElementById('camera'));
+        const meaning = gestureMeanings[recognizedGesture] || "Unknown gesture";
+        const formattedOutput = `${recognizedGesture} (${meaning})`;
+        output.textContent = formattedOutput;
+        speakText(meaning); // Speak the meaning
         button.disabled = false;
         button.textContent = 'Process Gesture';
+
+        // Add Retry button for real-time feedback
+        const retryButton = document.createElement('button');
+        retryButton.textContent = 'Retry';
+        retryButton.className = 'btn btn-secondary mt-2';
+        retryButton.onclick = processGestureToText;
+        output.appendChild(retryButton);
+
+        // Feedback counter logic
+        let interactionCount = parseInt(localStorage.getItem('interactionCount') || 0);
+        interactionCount++;
+        localStorage.setItem('interactionCount', interactionCount);
+        if (interactionCount >= 3) { // Show after 3 interactions
+            const modal = new bootstrap.Modal(document.getElementById('feedbackModal'));
+            modal.show();
+            localStorage.setItem('interactionCount', 0); // Reset
+        }
     }, 2000); // 2-second delay for demo
+}
+
+// Updated feedback submission (non-blocking)
+function submitFeedback() {
+    const feedback = document.getElementById('feedback-text').value;
+    const existingFeedback = JSON.parse(localStorage.getItem('feedbacks') || '[]');
+    existingFeedback.push({ rating: selectedRating, text: feedback, timestamp: Date.now() });
+    localStorage.setItem('feedbacks', JSON.stringify(existingFeedback));
+    console.log('Feedback saved:', existingFeedback); // Non-blocking
+    bootstrap.Modal.getInstance(document.getElementById('feedbackModal')).hide();
 }
